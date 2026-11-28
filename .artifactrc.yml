@@ -5,17 +5,17 @@ artifacts:
     provides:
       - "20"
   "@daiyam/artifact-lang-ts":
-    version: 0.11.14
+    version: 0.11.15
   "@daiyam/artifact-npm-zokugun":
     version: 0.3.6
   "@daiyam/artifact-npm":
-    version: 0.8.33
+    version: 0.8.38
   "@daiyam/artifact-npm-ts":
     version: 0.6.11
   "@daiyam/artifact-npm-lib-ts":
     version: 0.2.24
   "@daiyam/artifact-test-vitest-ts":
-    version: 0.6.12
+    version: 0.6.13
     features:
       - test
   "@daiyam/artifact-gh-issuehub":
