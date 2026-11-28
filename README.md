@@ -78,7 +78,12 @@ API Reference
 ### Basic Operations
 
 ```typescript
-type ChangeStatus = {
+type Change = {
+    path: string;
+    status: ChangeStatus;
+};
+type ChangeStatus = 'added' | 'modified' | 'deleted' | 'renamed' | 'copied' | 'type-changed' | 'unmerged' | 'untracked';
+type ChangeSummary = {
     staged: boolean;
     unstaged: boolean;
     untracked: boolean;
@@ -100,13 +105,14 @@ function getDefaultBranch(remote: string, cwd: string): Promise<Result<string, s
 function getGitHubRepository(remote: string, cwd: string): Promise<Result<GithubRepo | undefined, string>>;
 function getHeadBranch(cwd: string): Promise<Result<string, string>>;
 function getHeadCommitHash(cwd: string): Promise<Result<string, string>>;
-function getWorkingTreeChangeStatus(cwd: string): Promise<Result<ChangeStatus, string>>;
+function getWorkingTreeChangeSummary(cwd: string): Promise<Result<ChangeSummary, string>>;
 function isLocalBranchBehindRemote(branch: string, remote: string, cwd: string): Promise<boolean>;
 function isLocalBranchExists(branch: string, cwd: string): Promise<boolean>;
 function isRemoteBranchExists(branch: string, remote: string, cwd: string): Promise<boolean>;
 function isWorkingDirectoryClean(cwd: string): Promise<boolean>;
 function listStashes(cwd: string): Promise<Result<Stash[], string>>;
 function listTags(cwd: string): Promise<Result<string[], string>>;
+function listWorkingTreeChanges(cwd: string): Promise<Result<Change[], string>>;
 ```
 
 ### Transaction

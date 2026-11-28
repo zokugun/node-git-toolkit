@@ -1,7 +1,7 @@
 import fse from '@zokugun/fs-extra-plus/async';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
-import { checkoutNewBranch, fetchBranch, findDotGitDirectory, getDefaultBranch, getGitHubRepository, getHeadBranch, getHeadCommitHash, getWorkingTreeChangeStatus, isLocalBranchBehindRemote, isLocalBranchExists, isRemoteBranchExists, isWorkingDirectoryClean, listStashes, listTags } from '#/index.js';
+import { checkoutNewBranch, fetchBranch, findDotGitDirectory, getDefaultBranch, getGitHubRepository, getHeadBranch, getHeadCommitHash, getWorkingTreeChangeSummary, isLocalBranchBehindRemote, isLocalBranchExists, isRemoteBranchExists, isWorkingDirectoryClean, listStashes, listTags, listWorkingTreeChanges } from '#/index.js';
 import { createRepository } from './utils/createRepository.js';
 import { git } from './utils/git.js';
 
@@ -89,7 +89,7 @@ it('reports staged, unstaged, and untracked changes', async () => { // {{{
 
 	await fse.writeFile(packagePath, `${packageContents.value}\n`);
 
-	expect(await getWorkingTreeChangeStatus(repository)).toMatchObject({
+	expect(await getWorkingTreeChangeSummary(repository)).toMatchObject({
 		fails: false,
 		value: { staged: false, unstaged: true, untracked: false },
 	});
@@ -97,10 +97,37 @@ it('reports staged, unstaged, and untracked changes', async () => { // {{{
 	await git(repository, 'add', 'package.json');
 	await fse.writeFile(fse.join(repository, 'untracked.txt'), 'new file');
 
-	expect(await getWorkingTreeChangeStatus(repository)).toMatchObject({
+	expect(await getWorkingTreeChangeSummary(repository)).toMatchObject({
 		fails: false,
 		value: { staged: true, unstaged: false, untracked: true },
 	});
+}); // }}}
+
+it('lists working tree changes with their Git status', async () => { // {{{
+	const packagePath = fse.join(repository, 'package.json');
+	const packageContents = await fse.readFile(packagePath, 'utf8');
+
+	expect(packageContents.fails).toBe(false);
+
+	if(packageContents.fails) {
+		throw packageContents.error;
+	}
+
+	await fse.writeFile(packagePath, `${packageContents.value}\n`);
+	await git(repository, 'add', 'package.json');
+	await fse.writeFile(packagePath, `${packageContents.value}\n\n`);
+	await fse.writeFile(fse.join(repository, 'untracked file.txt'), 'new file');
+
+	const result = await listWorkingTreeChanges(repository);
+
+	expect(result.fails).toBe(false);
+
+	if(result.fails) {
+		return;
+	}
+
+	expect(result.value).toContainEqual({ path: 'package.json', status: 'modified' });
+	expect(result.value).toContainEqual({ path: 'untracked file.txt', status: 'untracked' });
 }); // }}}
 
 it('detects when a local branch is behind its remote', async () => { // {{{

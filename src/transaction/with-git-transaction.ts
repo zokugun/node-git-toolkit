@@ -8,7 +8,7 @@ import { namegen } from '@zokugun/namegen-lite';
 import { getDefaultBranch } from '#/operations/get-default-branch.js';
 import { getHeadBranch } from '#/operations/get-head-branch.js';
 import { getHeadCommitHash } from '#/operations/get-head-commit-hash.js';
-import { getWorkingTreeChangeStatus } from '#/operations/get-working-tree-change-status.js';
+import { getWorkingTreeChangeSummary } from '#/operations/get-working-tree-change-summary.js';
 import { listStashes } from '#/operations/list-stashes.js';
 import { listTags } from '#/operations/list-tags.js';
 import { cleanTempStashes } from './utils/clean-temp-stashes.js';
@@ -61,10 +61,10 @@ export async function withGitTransaction(run: TxAction, options: TxOptions): Asy
 		return tagsResult;
 	}
 
-	const existingChanges = await getWorkingTreeChangeStatus(cwd);
+	const summary = await getWorkingTreeChangeSummary(cwd);
 
-	if(existingChanges.fails) {
-		return err(`'git status --porcelain' failed: ${existingChanges.error}`);
+	if(summary.fails) {
+		return err(`'git status --porcelain' failed: ${summary.error}`);
 	}
 
 	let stashCreated = false;
@@ -73,7 +73,7 @@ export async function withGitTransaction(run: TxAction, options: TxOptions): Asy
 	let stagedStash: string | undefined;
 	let untrackedStash: string | undefined;
 
-	const { staged, unstaged, untracked } = existingChanges.value;
+	const { staged, unstaged, untracked } = summary.value;
 
 	if(staged || unstaged || untracked) {
 		const suffix = namegen();

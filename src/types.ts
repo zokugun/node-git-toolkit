@@ -1,6 +1,13 @@
 import type { DResult } from '@zokugun/xtry';
 
-export type ChangeStatus = {
+export type Change = {
+	path: string;
+	status: ChangeStatus;
+}
+
+export type ChangeStatus = 'added' | 'modified' | 'deleted' | 'renamed' | 'copied' | 'type-changed' | 'unmerged' | 'untracked';
+
+export type ChangeSummary = {
 	staged: boolean;
 	unstaged: boolean;
 	untracked: boolean;

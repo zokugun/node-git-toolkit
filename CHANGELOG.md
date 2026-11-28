@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog][keepachangelog], and this project adheres to [Semantic Versioning][semver].
 
+[Unreleased]
+------------
+
+### Breaking
+
+- rename the `getWorkingTreeChangeStatus` function as `getWorkingTreeChangeSummary`
+
+### Added
+
+- add the `listWorkingTreeChanges` function
+
 [v0.2.4] | 2026-11-17
 ---------------------
 

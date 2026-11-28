@@ -1,10 +1,10 @@
 import type { AsyncDResult } from '@zokugun/xtry';
-import type { ChangeStatus } from '#/types.js';
+import type { ChangeSummary } from '#/types.js';
 
 import { exec } from '@zokugun/exec-lite';
 import { err, ok, stringifyError } from '@zokugun/xtry';
 
-export async function getWorkingTreeChangeStatus(cwd: string): AsyncDResult<ChangeStatus> {
+export async function getWorkingTreeChangeSummary(cwd: string): AsyncDResult<ChangeSummary> {
 	const result = await exec('git', ['status', '--porcelain'], { cwd });
 
 	if(result.fails) {
